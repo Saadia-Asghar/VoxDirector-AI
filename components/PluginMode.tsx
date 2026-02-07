@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { GoogleGenAI, Modality, LiveServerMessage, Blob } from '@google/genai';
 import { LiveMetrics, PluginSettings, MeetingItem } from '../types';
-import { extractMeetingItems } from '../services/geminiService';
+import { extractMeetingItems } from '../services/apiService';
 
 const PluginMode: React.FC = () => {
   const [isActive, setIsActive] = useState(false);
@@ -115,7 +115,8 @@ const PluginMode: React.FC = () => {
   const processAgenticLogic = async (text: string) => {
     if (text.length > 50 && (text.includes('will do') || text.includes('send'))) {
       const items = await extractMeetingItems(text);
-      setMeetingItems(prev => [...items, ...prev].slice(0, 10));
+      const withIds = items.map((item, i) => ({ ...item, id: (item as any).id || `mi_${Date.now()}_${i}` }));
+      setMeetingItems(prev => [...withIds, ...prev].slice(0, 10));
     }
     
     if (text.toLowerCase().includes('hurry') || text.length > 20) {

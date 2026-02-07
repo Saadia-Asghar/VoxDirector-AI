@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { ScriptSection, VoiceProfile, AudioTake } from '../types';
 import { EMOTIONS, LANGUAGES } from '../constants';
-import { generateVoiceAudio, suggestVoiceDirection, translateScript } from '../services/geminiService';
+import { generateVoiceAudio, translateScript } from '../services/apiService';
 
 interface StudioProps {
   profile: VoiceProfile;
@@ -66,7 +66,7 @@ const Studio: React.FC<StudioProps> = ({ profile }) => {
           id: Math.random().toString(36).substr(2, 6),
           style: section.emotion,
           audioUrl: `data:audio/pcm;base64,${base64Audio}`,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         };
         const updatedTakes = [...section.takes, newTake];
         updateSection(section.id, { 

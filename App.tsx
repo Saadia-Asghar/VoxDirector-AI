@@ -5,7 +5,7 @@ import Layout from './components/Layout';
 import CaptureStep from './components/CaptureStep';
 import Studio from './components/Studio';
 import PluginMode from './components/PluginMode';
-import { analyzeVoice } from './services/geminiService';
+import { analyzeVoice, hasBackend, apiCreateProfile, apiGetProfile } from './services/apiService';
 import { 
   ShieldCheck, 
   Mic2, 
@@ -24,13 +24,27 @@ const App: React.FC = () => {
   const [voiceProfile, setVoiceProfile] = useState<VoiceProfile | null>(null);
   const [isBuilding, setIsBuilding] = useState(false);
 
-  // Load profile from local storage if exists
+  // Load profile from backend or local storage
   useEffect(() => {
-    const saved = localStorage.getItem('voxstream_profile');
-    if (saved) {
-      setVoiceProfile(JSON.parse(saved));
-      if (view === AppView.ONBOARDING) setView(AppView.STUDIO);
-    }
+    const loadProfile = async () => {
+      if (hasBackend()) {
+        const profileId = localStorage.getItem('voxstream_profile_id');
+        if (profileId) {
+          const profile = await apiGetProfile(profileId);
+          if (profile) {
+            setVoiceProfile(profile);
+            if (view === AppView.ONBOARDING) setView(AppView.STUDIO);
+            return;
+          }
+        }
+      }
+      const saved = localStorage.getItem('voxstream_profile');
+      if (saved) {
+        setVoiceProfile(JSON.parse(saved));
+        if (view === AppView.ONBOARDING) setView(AppView.STUDIO);
+      }
+    };
+    loadProfile();
   }, []);
 
   const handleCaptureComplete = async (prompts: RecordingPrompt[]) => {
@@ -42,9 +56,20 @@ const App: React.FC = () => {
     
     try {
       const profile = await analyzeVoice(dataString);
-      setVoiceProfile(profile);
-      localStorage.setItem('voxstream_profile', JSON.stringify(profile));
-      
+      if (hasBackend()) {
+        const saved = await apiCreateProfile(profile);
+        if (saved) {
+          setVoiceProfile(saved);
+          localStorage.setItem('voxstream_profile_id', saved.id!);
+        } else {
+          setVoiceProfile(profile);
+          localStorage.setItem('voxstream_profile', JSON.stringify(profile));
+        }
+      } else {
+        setVoiceProfile(profile);
+        localStorage.setItem('voxstream_profile', JSON.stringify(profile));
+      }
+
       // Simulate "Model Building" progress
       setTimeout(() => {
         setIsBuilding(false);

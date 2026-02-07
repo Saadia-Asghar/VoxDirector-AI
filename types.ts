@@ -26,6 +26,7 @@ export interface ScriptSection {
 }
 
 export interface VoiceProfile {
+  id?: string;
   name: string;
   fingerprint: string;
   traits: string[];
