@@ -1,0 +1,7 @@
+{
+  "name": "VoxStream AI Studio",
+  "description": "A professional AI voice cloning and production studio that enables creators to capture their voice, generate high-fidelity AI narration, and direct emotional delivery across multiple languages.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
